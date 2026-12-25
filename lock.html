@@ -10,25 +10,28 @@ canvas{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!
 #hint{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10;background:#000a;padding:8px 16px;border-radius:99px;font-weight:600;white-space:nowrap;display:none}
 #lock{position:fixed;top:14px;right:12px;z-index:10;background:#0054a6;border-radius:99px;padding:8px 14px;font-weight:800;display:none}
 #re{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;font:inherit;font-weight:700;color:#fff;background:#000a;border:1px solid #fff8;border-radius:99px;padding:9px 16px;display:none}
+#sz{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;display:none;gap:8px}#sz button{font:inherit;font-weight:800;font-size:22px;width:52px;height:44px;color:#fff;background:#0054a6;border:0;border-radius:14px}
 #pw{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;font-size:11px;opacity:.75;color:#fff}
 #err{color:#ffd0d0;max-width:30ch}
 </style></head><body>
 <canvas id="cam"></canvas>
 <div id="start"><h1>Bubble Car</h1><p>Wilson Wildcats · Selma Winter Camp<br>Point your phone at a table or the floor.</p><button id="go">Start</button><div id="err"></div></div>
-<div id="hint">Point at the table or floor</div><div id="lock">🔒 Locked</div><button id="re">Place again</button>
-<a id="pw" href="https://8thwall.org">Powered by 8th Wall</a>
+<div id="hint">Point at the table or floor</div><div id="lock">🔒 Locked</div><button id="re">Place again</button><div id="sz"><button id="sm" aria-label="Make the board smaller">−</button><button id="bg" aria-label="Make the board bigger">+</button></div>
+<a id="pw" href="https://8thwall.org">Powered by 8th Wall · v3</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
 <script>
-const $=id=>document.getElementById(id), BOARD_SCALE=4;
+const $=id=>document.getElementById(id), BASE_SCALE=10;
+let boardMul=1; try{boardMul=parseFloat(localStorage.getItem('boardMul'))||1}catch(e){}
+const bscale=()=>BASE_SCALE*boardMul;
 function fit(){const c=$('cam'),d=Math.min(window.devicePixelRatio||1,2),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d); if(c.width!==w||c.height!==h){c.width=w;c.height=h}}
 addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,300));
 let scene,camera,renderer,board=null,car=null,mixer=null,placed=false,clock=new THREE.Clock();
 let yaw=0,carS=1,drag=null,pinch=null; const pts=new Map();
 function loadBoard(){
   new THREE.GLTFLoader().load('board.glb?v=4',g=>{
-    board=g.scene; board.visible=false; board.scale.setScalar(BOARD_SCALE); scene.add(board);
+    board=g.scene; board.visible=false; board.scale.setScalar(bscale()); scene.add(board);
     car=board.getObjectByName('car');
     const clip=g.animations[0]; if(clip){clip.tracks=clip.tracks.filter(t=>!/^car\./.test(t.name)); mixer=new THREE.AnimationMixer(board); mixer.clipAction(clip).play()}
   },undefined,e=>{$('hint').textContent='Could not load the board'});
@@ -40,7 +43,7 @@ function place(){
   const flat=new THREE.Vector3(p.x-camera.position.x,0,p.z-camera.position.z), d=flat.length(); if(d<0.6)return false;
   if(d>6){flat.setLength(6); p.set(camera.position.x+flat.x,0,camera.position.z+flat.z)}
   board.position.copy(p); board.rotation.set(0,Math.atan2(camera.position.x-p.x,camera.position.z-p.z),0); board.visible=true; placed=true;
-  $('hint').style.display='none'; $('lock').style.display='block'; $('re').style.display='block'; return true;
+  $('hint').style.display='none'; $('lock').style.display='block'; $('re').style.display='block'; $('sz').style.display='flex'; return true;
 }
 const scenePipe=()=>({name:'selma-board',
   onStart:()=>{({scene,camera,renderer}=XR8.Threejs.xrScene()); renderer.outputEncoding=THREE.sRGBEncoding;
@@ -56,7 +59,9 @@ addEventListener('pointerdown',e=>{if(e.target.id!=='cam')return;pts.set(e.point
 addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pts.size===2)carS=Math.max(.5,Math.min(2.2,pinch.s*dist()/pinch.d)); else if(drag!==null){yaw+=(e.clientX-drag)*.012;drag=e.clientX}});
 const up=e=>{pts.delete(e.pointerId);pinch=null;drag=null}; addEventListener('pointerup',up); addEventListener('pointercancel',up);
-$('re').onclick=()=>{placed=false;if(board)board.visible=false;$('lock').style.display='none';$('hint').style.display='block'};
+const resize=f=>{boardMul=Math.max(.2,Math.min(6,boardMul*f)); try{localStorage.setItem('boardMul',boardMul)}catch(e){} if(board)board.scale.setScalar(bscale())};
+$('sm').onclick=()=>resize(1/1.25); $('bg').onclick=()=>resize(1.25);
+$('re').onclick=()=>{placed=false;if(board)board.visible=false;$('lock').style.display='none';$('sz').style.display='none';$('hint').style.display='block'};
 function run(){
   fit();
   XR8.XrController.configure({disableWorldTracking:/[?&]nowt=1/.test(location.search)});
