@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Selma Winter Camp — Place a VR Creation</title>
+<style>
+:root{--bg:#0e1230;--panel:#181d47;--line:#2b3270;--ink:#f4f5ff;--dim:#a9b0e0;--pop:#ffd21f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#27308a 0,var(--bg) 60%) fixed var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 14px 60px}h1,h2,h3{margin:0}button{font:inherit;color:inherit}a{color:var(--pop)}
+header{text-align:center;padding:10px 0 6px}.kick{display:inline-block;background:var(--pop);color:#1a1640;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:99px}
+h1{font-size:clamp(28px,7vw,50px);line-height:1.05;margin:10px 0 6px}h1 em{font-style:normal;color:var(--pop)}.sub{color:var(--dim);margin:0 auto 6px;max-width:36ch}
+section{margin-top:26px}h2{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}h2 b{font-size:26px}h2 i{font-style:normal;color:var(--dim);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+model-viewer{width:100%;height:280px;background:linear-gradient(#232a66,#161b45);--poster-color:transparent}
+.arb{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--pop);color:#1a1640;border:0;border-radius:99px;padding:9px 18px;font-weight:800;white-space:nowrap;cursor:pointer}
+.ref{position:absolute;top:10px;right:10px;width:84px;padding:0;border:2px solid var(--pop);border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
+.ref img{display:block;width:100%;height:64px;object-fit:cover}.ref span{display:block;background:var(--pop);color:#1a1640;font-size:11px;font-weight:700;padding:1px 0}
+.meta{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}.meta h3{font-size:18px}.tag{color:var(--dim);font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+dialog{border:0;border-radius:18px;padding:0;background:var(--panel);color:var(--ink);max-width:min(92vw,760px)}dialog::backdrop{background:#000c}
+dialog img{display:block;width:100%;max-height:74vh;object-fit:contain;background:#000}dialog div{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:600}
+dialog button{background:var(--pop);color:#1a1640;border:0;border-radius:99px;padding:6px 16px;font-weight:700}
+</style></head><body><main>
+<header><span class="kick">Quiq Labs · Winter Camp</span><h1>Selma <em>VR Creations</em></h1>
+<p class="sub">Tap “Place in your room” on any creation to set it on a table or the floor. Pinch to make it big or small.</p>
+<p class="sub"><a href="./">Back to the painting scanner</a></p></header>
+<section id="day-1"><h2><b>Day 1</b><i>5 creations</i></h2><div class="grid"><article class="card"><model-viewer src="m-d1-vr3.glb" alt="3D model of Bubble Car" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d1-vr3" data-n="Bubble Car" aria-label="See Bubble Car as built in VR"><img src="r-d1-vr3.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Bubble Car</h3><span class="tag">VR 3</span></div></article>
+<article class="card"><model-viewer src="m-d1-vr8.glb" alt="3D model of Clay Car" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d1-vr8" data-n="Clay Car" aria-label="See Clay Car as built in VR"><img src="r-d1-vr8.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Clay Car</h3><span class="tag">VR 8</span></div></article>
+<article class="card"><model-viewer src="m-d1-vr20.glb" alt="3D model of Snowman Topper" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d1-vr20" data-n="Snowman Topper" aria-label="See Snowman Topper as built in VR"><img src="r-d1-vr20.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Snowman Topper</h3><span class="tag">VR 20</span></div></article>
+<article class="card"><model-viewer src="m-d1-vr21.glb" alt="3D model of Red Bus" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d1-vr21" data-n="Red Bus" aria-label="See Red Bus as built in VR"><img src="r-d1-vr21.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Red Bus</h3><span class="tag">VR 21</span></div></article>
+<article class="card"><model-viewer src="m-d1-vr23.glb" alt="3D model of Truck" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d1-vr23" data-n="Truck" aria-label="See Truck as built in VR"><img src="r-d1-vr23.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Truck</h3><span class="tag">VR 23</span></div></article></div></section>
+<section id="day-2"><h2><b>Day 2</b><i>9 creations</i></h2><div class="grid"><article class="card"><model-viewer src="m-d2-vr1.glb" alt="3D model of Red Creature" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d2-vr1" data-n="Red Creature" aria-label="See Red Creature as built in VR"><img src="r-d2-vr1.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Red Creature</h3><span class="tag">VR 1</span></div></article>
+<article class="card"><model-viewer src="m-d2-vr7.glb" alt="3D model of Flower" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d2-vr7" data-n="Flower" aria-label="See Flower as built in VR"><img src="r-d2-vr7.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Flower</h3><span class="tag">VR 7</span></div></article>
+<article class="card"><model-viewer src="m-d2-vr8.glb" alt="3D model of Scribble Kid" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d2-vr8" data-n="Scribble Kid" aria-label="See Scribble Kid as built in VR"><img src="r-d2-vr8.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Scribble Kid</h3><span class="tag">VR 8</span></div></article>
+<article class="card"><model-viewer src="m-d2-vr10.glb" alt="3D model of Long Blue Truck" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d2-vr10" data-n="Long Blue Truck" aria-label="See Long Blue Truck as built in VR"><img src="r-d2-vr10.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Long Blue Truck</h3><span class="tag">VR 10</span></div></article>
+<article class="card"><model-viewer src="m-d2-vr12.glb" alt="3D model of Football" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="d2-vr12" data-n="Football" aria-label="See Football as built in VR"><img src="r-d2-vr12.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Football</h3><span class="tag">VR 12</span></div></article>
+<article class="card"><model-viewer src="m-c-cat.glb" alt="3D model of Cat" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="c-cat" data-n="Cat" aria-label="See Cat as built in VR"><img src="r-c-cat.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Cat</h3><span class="tag">Cast</span></div></article>
+<article class="card"><model-viewer src="m-c-elephant.glb" alt="3D model of Elephant" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="c-elephant" data-n="Elephant" aria-label="See Elephant as built in VR"><img src="r-c-elephant.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Elephant</h3><span class="tag">Cast</span></div></article>
+<article class="card"><model-viewer src="m-c-tophat.glb" alt="3D model of Top Hat" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="c-tophat" data-n="Top Hat" aria-label="See Top Hat as built in VR"><img src="r-c-tophat.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Top Hat</h3><span class="tag">Cast</span></div></article>
+<article class="card"><model-viewer src="m-c-propcap.glb" alt="3D model of Propeller Cap" loading="lazy" camera-controls auto-rotate rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y" shadow-intensity="0.9" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+<button slot="ar-button" class="arb">Place in your room</button></model-viewer>
+<button class="ref" data-k="c-propcap" data-n="Propeller Cap" aria-label="See Propeller Cap as built in VR"><img src="r-c-propcap.jpg" alt="" loading="lazy"><span>In VR</span></button>
+<div class="meta"><h3>Propeller Cap</h3><span class="tag">Cast</span></div></article></div></section>
+<dialog id="dlg"><img id="dimg" alt=""><div><span id="dcap"></span><button id="dx">Close</button></div></dialog>
+</main>
+<script type="module" src="model-viewer.min.js"></script>
+<script>
+const dlg=document.getElementById('dlg'),dimg=document.getElementById('dimg'),dcap=document.getElementById('dcap');
+document.querySelectorAll('.ref').forEach(b=>b.addEventListener('click',()=>{dimg.src='r-'+b.dataset.k+'.jpg';dcap.textContent=b.dataset.n+' — as built in VR';dlg.showModal()}));
+document.getElementById('dx').addEventListener('click',()=>dlg.close());
+</script></body></html>
