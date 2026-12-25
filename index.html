@@ -3,7 +3,7 @@
 <link rel="icon" href="data:,"><title>Bubble Car — Selma Winter Camp AR</title>
 <script>
 (function(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(ios&&!/[?&]noar=1/.test(location.search)&&!sessionStorage.getItem('arGo')){sessionStorage.setItem('arGo','1');location.href='board.usdz?v=3#allowsContentScaling=1';}})();
+if(ios&&!/[?&]noar=1/.test(location.search)&&!sessionStorage.getItem('arGo')){sessionStorage.setItem('arGo','1');location.href='board.usdz?v=4#allowsContentScaling=1';}})();
 </script>
 <style>
 html,body{margin:0;height:100%;background:#0e1230;color:#f4f5ff;font:16px/1.3 system-ui,-apple-system,sans-serif}
@@ -13,13 +13,13 @@ html,body{margin:0;height:100%;background:#0e1230;color:#f4f5ff;font:16px/1.3 sy
 #tap span{color:#a9b0e0;max-width:30ch}
 model-viewer{position:fixed;inset:0;width:100%;height:100%;background:#0e1230;display:none}
 </style></head><body>
-<a id="tap" rel="ar" href="board.usdz?v=3#allowsContentScaling=1"><img src="poster.jpg" alt="Science-fair board for the Bubble Car"><b>Tap to open in AR</b><span id="msg">Opening your camera. Point it at a table or the floor.</span></a>
+<a id="tap" rel="ar" href="board.usdz?v=4#allowsContentScaling=1"><img src="poster.jpg" alt="Science-fair board for the Bubble Car"><b>Tap to open in AR</b><span id="msg">Opening your camera. Point it at a table or the floor.</span></a>
 <model-viewer id="mv" alt="Science-fair board for the Bubble Car" camera-controls camera-orbit="-18deg 72deg 1.5m" camera-target="0m 0.2m 0m" environment-image="neutral"></model-viewer>
 <script>
 const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/.test(ua);
 const tap=document.getElementById('tap'), here=location.href.split(/[?#]/)[0].replace(/index\.html$/,''), noar=/[?&]noar=1/.test(location.search);
-const intent='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(here+'board.glb?v=3')+'&mode=ar_only&resizable=true&title='+encodeURIComponent('Bubble Car')+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(here+'?noar=1')+';end;';
-function view3d(){tap.style.display='none';const mv=document.getElementById('mv');mv.style.display='block';mv.setAttribute('autoplay','');mv.src='board.glb?v=3';const s=document.createElement('script');s.type='module';s.src='model-viewer.min.js';document.body.append(s)}
+const intent='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(here+'board.glb?v=4')+'&mode=ar_only&resizable=true&title='+encodeURIComponent('Bubble Car')+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(here+'?noar=1')+';end;';
+function view3d(){tap.style.display='none';const mv=document.getElementById('mv');mv.style.display='block';mv.setAttribute('autoplay','');mv.src='board.glb?v=4';const s=document.createElement('script');s.type='module';s.src='model-viewer.min.js';document.body.append(s)}
 if(android){tap.removeAttribute('rel');tap.href=intent;if(noar){document.getElementById('msg').textContent='AR is not available on this phone. Tap to see it in 3D.';tap.onclick=e=>{e.preventDefault();view3d()}}else location.href=intent}
 
 else if(!ios) view3d();
