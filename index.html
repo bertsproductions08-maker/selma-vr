@@ -1,85 +1,22 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<link rel="icon" href="data:,"><title>Selma Winter Camp — VR Creations in AR</title>
-<script src="aframe.min.js"></script>
-<script src="mindar-image-aframe.prod.js"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Bubble Car — Selma Winter Camp AR</title>
 <style>
-html{background:#0e1230}body{background:transparent}
-html,body{margin:0;height:100%;overflow:hidden;color:#f4f5ff;font:16px/1.3 system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
-button{font:inherit;color:inherit;border:0;cursor:pointer}a{color:inherit}
-#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(900px 500px at 50% 0,#27308a,#0e1230 65%)}
-#start .k{background:#ffd21f;color:#1a1640;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:99px}
-#start h1{font-size:38px;line-height:1.05;margin:12px 0 8px}#start h1 em{font-style:normal;color:#ffd21f}
-#start p{color:#a9b0e0;max-width:30ch;margin:0 0 22px}
-.big{display:block;width:min(320px,86vw);box-sizing:border-box;text-decoration:none;font-weight:800;font-size:18px;padding:14px 20px;border-radius:18px;margin:6px 0}
-.big small{display:block;font-weight:500;font-size:13px;opacity:.8}
-#go{background:#ffd21f;color:#1a1640}#pl{background:#181d47;border:1px solid #2b3270}
-#err{color:#ff9d9d;margin-top:14px;max-width:32ch}
-#hint{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10;background:#000a;padding:8px 16px;border-radius:99px;font-weight:600;white-space:nowrap}
-#ui{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0e1230cc 35%)}
-#row{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
-#nm{flex:1;min-width:0;font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000}#nm small{display:block;font-weight:500;font-size:12px;color:#c9cffa}
-.sq{width:46px;height:46px;border-radius:14px;background:#0e1230e6;border:1px solid #6ee7ff;color:#6ee7ff;font-size:24px;font-weight:800;flex:none}
-#strip{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;padding:2px;scrollbar-width:none}#strip::-webkit-scrollbar{display:none}
-.chip{flex:none;width:76px;padding:0;background:#0e1230e6;border:2px solid #2b3270;border-radius:12px;overflow:hidden}
-.chip img{display:block;width:100%;height:54px;object-fit:cover}.chip span{display:block;font-size:10px;font-weight:600;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip.on{border-color:#6ee7ff;box-shadow:0 0 12px #6ee7ff99}
-#big{position:fixed;inset:0;z-index:30;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:16px}
-#big img{max-width:100%;max-height:78vh;border-radius:14px}#big span{font-weight:700}
-.hide{display:none!important}
+html,body{margin:0;height:100%;background:#0e1230;color:#f4f5ff;font:16px/1.3 system-ui,-apple-system,sans-serif}
+#tap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-decoration:none;color:inherit;padding:20px;text-align:center}
+#tap img{width:min(88vw,520px);border-radius:18px}
+#tap b{background:#ffd21f;color:#1a1640;font-size:20px;padding:14px 28px;border-radius:99px}
+#tap span{color:#a9b0e0;max-width:30ch}
+model-viewer{position:fixed;inset:0;width:100%;height:100%;background:#0e1230;display:none}
 </style></head><body>
-<div id="start"><span class="k">Quiq Labs · Winter Camp</span><h1>Selma <em>VR Creations</em></h1>
-<p>See what students sculpted in VR come to life.</p>
-<a id="go2" class="big" href="place.html" style="background:#ffd21f;color:#1a1640">Open the hub<small>Swipe through every creation · spawn them on your table</small></a>
-<button id="go" class="big" style="background:#181d47;border:1px solid #2b3270;color:#f4f5ff">Scan the painting<small>Camera tracking · needs the sunset painting</small></button>
-<div id="err"></div></div>
-<div id="hint" class="hide">Point your camera at the painting</div>
-<div id="ui" class="hide"><div id="row"><div id="nm"></div><button class="sq" id="vr" aria-label="See it as built in VR" style="font-size:13px">VR pic</button><button class="sq" id="mi" aria-label="Smaller">−</button><button class="sq" id="pp" aria-label="Bigger">+</button></div>
-<div id="strip"><button class="chip" data-i="0"><img src="r-d1-vr3.jpg" alt="" loading="lazy"><span>Bubble Car</span></button><button class="chip" data-i="1"><img src="r-d1-vr8.jpg" alt="" loading="lazy"><span>Clay Car</span></button><button class="chip" data-i="2"><img src="r-d1-vr20.jpg" alt="" loading="lazy"><span>Snowman Topper</span></button><button class="chip" data-i="3"><img src="r-d1-vr21.jpg" alt="" loading="lazy"><span>Red Bus</span></button><button class="chip" data-i="4"><img src="r-d1-vr23.jpg" alt="" loading="lazy"><span>Truck</span></button><button class="chip" data-i="5"><img src="r-d2-vr1.jpg" alt="" loading="lazy"><span>Red Creature</span></button><button class="chip" data-i="6"><img src="r-d2-vr7.jpg" alt="" loading="lazy"><span>Flower</span></button><button class="chip" data-i="7"><img src="r-d2-vr8.jpg" alt="" loading="lazy"><span>Scribble Kid</span></button><button class="chip" data-i="8"><img src="r-d2-vr10.jpg" alt="" loading="lazy"><span>Long Blue Truck</span></button><button class="chip" data-i="9"><img src="r-d2-vr12.jpg" alt="" loading="lazy"><span>Football</span></button><button class="chip" data-i="10"><img src="r-c-cat.jpg" alt="" loading="lazy"><span>Cat</span></button><button class="chip" data-i="11"><img src="r-c-elephant.jpg" alt="" loading="lazy"><span>Elephant</span></button><button class="chip" data-i="12"><img src="r-c-tophat.jpg" alt="" loading="lazy"><span>Top Hat</span></button><button class="chip" data-i="13"><img src="r-c-propcap.jpg" alt="" loading="lazy"><span>Propeller Cap</span></button></div></div>
-<div id="big"><img id="bimg" alt=""><span id="bcap"></span></div>
-<a-scene mindar-image="imageTargetSrc: target.mind; maxTrack: 1; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0005; filterBeta: 0.01; missTolerance: 15" color-space="sRGB" renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-<a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-<a-entity light="type: ambient; intensity: 0.75"></a-entity>
-<a-entity light="type: directional; intensity: 1.1" position="0.5 -1 2"></a-entity>
-<a-entity id="t0" mindar-image-target="targetIndex: 0">
- <a-entity id="holo">
-  <a-ring radius-inner=".40" radius-outer=".43" material="shader: flat; color: #6ee7ff; opacity: .9; transparent: true; side: double" position="0 0 .01"></a-ring>
-  <a-ring radius-inner=".46" radius-outer=".47" material="shader: flat; color: #6ee7ff; opacity: .5; transparent: true; side: double" position="0 0 .01" animation="property: scale; from: 1 1 1; to: 1.35 1.35 1; dur: 1600; loop: true; easing: easeOutQuad" animation__o="property: material.opacity; from: .6; to: 0; dur: 1600; loop: true; easing: easeOutQuad"></a-ring>
-  <a-circle radius=".40" material="shader: flat; color: #0a1a3a; opacity: .45; transparent: true; side: double"></a-circle>
-  <a-entity id="lift" position="0 0 .06"><a-entity rotation="90 0 0"><a-entity id="pop"><a-entity class="md" visible="false" gltf-model="m-d1-vr3.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-d1-vr8.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-d1-vr20.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-d1-vr21.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-d1-vr23.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-d2-vr1.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-d2-vr7.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-d2-vr8.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-d2-vr10.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-d2-vr12.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-c-cat.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-c-elephant.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-c-tophat.glb"></a-entity><a-entity class="md" visible="false" gltf-model="m-c-propcap.glb"></a-entity></a-entity></a-entity></a-entity>
- </a-entity>
-</a-entity>
-<a-entity id="t1" mindar-image-target="targetIndex: 1"></a-entity>
-</a-scene>
+<a id="tap" rel="ar" href="board.usdz#allowsContentScaling=1"><img src="poster.jpg" alt="Science-fair board for the Bubble Car"><b>Tap to open in AR</b><span id="msg">Opening your camera. Point it at a table or the floor.</span></a>
+<model-viewer id="mv" alt="Science-fair board for the Bubble Car" camera-controls camera-orbit="-18deg 72deg 1.5m" camera-target="0m 0.2m 0m" environment-image="neutral"></model-viewer>
 <script>
-const D=[{"k": "d1-vr3", "name": "Bubble Car", "tag": "VR 3", "day": 1}, {"k": "d1-vr8", "name": "Clay Car", "tag": "VR 8", "day": 1}, {"k": "d1-vr20", "name": "Snowman Topper", "tag": "VR 20", "day": 1}, {"k": "d1-vr21", "name": "Red Bus", "tag": "VR 21", "day": 1}, {"k": "d1-vr23", "name": "Truck", "tag": "VR 23", "day": 1}, {"k": "d2-vr1", "name": "Red Creature", "tag": "VR 1", "day": 2}, {"k": "d2-vr7", "name": "Flower", "tag": "VR 7", "day": 2}, {"k": "d2-vr8", "name": "Scribble Kid", "tag": "VR 8", "day": 2}, {"k": "d2-vr10", "name": "Long Blue Truck", "tag": "VR 10", "day": 2}, {"k": "d2-vr12", "name": "Football", "tag": "VR 12", "day": 2}, {"k": "c-cat", "name": "Cat", "tag": "Cast", "day": 2}, {"k": "c-elephant", "name": "Elephant", "tag": "Cast", "day": 2}, {"k": "c-tophat", "name": "Top Hat", "tag": "Cast", "day": 2}, {"k": "c-propcap", "name": "Propeller Cap", "tag": "Cast", "day": 2}];
-const $=id=>document.getElementById(id), scene=document.querySelector('a-scene'), holo=$('holo'), pop=$('pop'), lift=$('lift');
-const mds=[...document.querySelectorAll('.md')], chips=[...document.querySelectorAll('.chip')];
-const BASE=5; let sel=0, user=1, yaw=0, drag=null, pinch=null, last=performance.now(); const pts=new Map();
-function size(){const s=BASE*user; pop.object3D.scale.set(s,s,s)}
-function pick(i){
-  sel=(i+D.length)%D.length; mds.forEach((m,j)=>m.setAttribute('visible',j===sel)); chips.forEach((c,j)=>c.classList.toggle('on',j===sel));
-  const s=BASE*user; pop.removeAttribute('animation'); pop.setAttribute('animation',{property:'scale',from:'0.01 0.01 0.01',to:`${s} ${s} ${s}`,dur:650,easing:'easeOutBack'});
-  lift.removeAttribute('animation'); lift.setAttribute('animation',{property:'position',from:'0 0 0',to:'0 0 .06',dur:650,easing:'easeOutCubic'});
-  const d=D[sel]; $('nm').innerHTML=''; $('nm').append(d.name); const sm=document.createElement('small'); sm.textContent='Day '+d.day+' · '+d.tag+' · '+(sel+1)+' of '+D.length; $('nm').append(sm);
-}
-chips.forEach(c=>c.onclick=()=>{pick(+c.dataset.i)});
-$('pp').onclick=()=>{user=Math.min(3,user*1.25);pop.removeAttribute('animation');size()}; $('mi').onclick=()=>{user=Math.max(.3,user/1.25);pop.removeAttribute('animation');size()};
-$('vr').onclick=()=>{$('bimg').src='r-'+D[sel].k+'.jpg';$('bcap').textContent=D[sel].name+' — as built in VR (tap to close)';$('big').style.display='flex'};
-$('big').onclick=()=>$('big').style.display='none';
-function tick(t){const dt=(t-last)/1000; last=t; if(drag===null&&!pinch)yaw+=dt*.6; mds[sel].object3D.rotation.y=yaw; requestAnimationFrame(tick)}
-requestAnimationFrame(tick);
-const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
-addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS')return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)drag=e.clientX;if(pts.size===2){drag=null;pinch={d:dist(),u:user}}});
-addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pinch&&pts.size===2){user=Math.max(.3,Math.min(3,pinch.u*dist()/pinch.d));pop.removeAttribute('animation');size()}
-  else if(drag!==null){yaw+=(e.clientX-drag)*.012;drag=e.clientX}});
-const up=e=>{pts.delete(e.pointerId);pinch=null;drag=null}; addEventListener('pointerup',up); addEventListener('pointercancel',up);
-['t0','t1'].forEach(id=>{const t=$(id);
-  t.addEventListener('targetFound',()=>{t.object3D.add(holo.object3D);$('hint').classList.add('hide');window.FOUND=id;pick(sel)});
-  t.addEventListener('targetLost',()=>$('hint').classList.remove('hide'))});
-scene.addEventListener('arError',()=>{$('start').classList.remove('hide');$('err').textContent='Could not open the camera. Allow camera access for this site, then try again.'});
-$('go').onclick=()=>{const go=()=>{$('start').classList.add('hide');$('hint').classList.remove('hide');$('ui').classList.remove('hide');scene.systems['mindar-image-system'].start()};
-  if(scene.hasLoaded)go(); else scene.addEventListener('loaded',go,{once:true})};
-pick(0);
+const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/.test(ua);
+const tap=document.getElementById('tap'), here=location.href.split(/[?#]/)[0].replace(/index\.html$/,''), noar=/[?&]noar=1/.test(location.search);
+const intent='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(here+'board.glb')+'&mode=ar_only&resizable=true&title='+encodeURIComponent('Bubble Car')+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(here+'?noar=1')+';end;';
+function view3d(){tap.style.display='none';const mv=document.getElementById('mv');mv.style.display='block';mv.src='board.glb';const s=document.createElement('script');s.type='module';s.src='model-viewer.min.js';document.body.append(s)}
+if(android){tap.removeAttribute('rel');tap.href=intent;if(noar){document.getElementById('msg').textContent='AR is not available on this phone. Tap to see it in 3D.';tap.onclick=e=>{e.preventDefault();view3d()}}else location.href=intent}
+else if(ios){if(!noar&&!sessionStorage.getItem('opened')){sessionStorage.setItem('opened','1');tap.click()}}
+else view3d();
 </script></body></html>
