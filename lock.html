@@ -23,14 +23,14 @@ button{font:inherit;color:#fff;border:0}
 <div id="hint">Point at the table or floor</div>
 <div id="top"><button class="pill" id="replay">Replay video</button><button class="pill" id="unlock">Unlock</button></div>
 <div id="bar"></div>
-<a id="pw" href="https://8thwall.org">Powered by 8th Wall · v4</a>
+<a id="pw" href="https://8thwall.org">Powered by 8th Wall · v5</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
 <script>
 const $=id=>document.getElementById(id), BASE_SCALE=10;
-const PROJECTS=[{name:'Bubble Car',file:'board.glb?v=5'},{name:'Red Bus',file:'board-bus.glb?v=5'}];
-let boardMul=1; try{boardMul=parseFloat(localStorage.getItem('boardMul2'))||1}catch(e){}
+const PROJECTS=[{name:'Maker Fair',file:'fair.glb?v=1',scale:0.55},{name:'Bubble Car',file:'board.glb?v=5'},{name:'Red Bus',file:'board-bus.glb?v=5'}];
+let spinT=0, boardMul=1; try{boardMul=parseFloat(localStorage.getItem('boardMul2'))||1}catch(e){}
 let scene,camera,renderer,root=null,cur=0,mode='search',clock=new THREE.Clock(),yaw=0,carS=1;
 const cache={}, pts=new Map(); let g0=null;
 function fit(){const c=$('cam'),d=Math.min(window.devicePixelRatio||1,2),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d); if(c.width!==w||c.height!==h){c.width=w;c.height=h}}
@@ -39,7 +39,7 @@ function loadProject(i,cb){
   if(cache[i]){cb&&cb(cache[i]);return}
   new THREE.GLTFLoader().load(PROJECTS[i].file,g=>{const o=g.scene, clip=g.animations[0]; let mixer=null;
     if(clip){clip.tracks=clip.tracks.filter(t=>!/^car\./.test(t.name)); mixer=new THREE.AnimationMixer(o); mixer.clipAction(clip).play()}
-    cache[i]={obj:o,car:o.getObjectByName('car'),mixer}; cb&&cb(cache[i])},undefined,()=>{$('hint').textContent='Could not load the board';$('hint').style.display='block'});
+    if(PROJECTS[i].scale)o.scale.setScalar(PROJECTS[i].scale); const spin=[]; o.traverse(n=>{if(/^spin_/.test(n.name))spin.push(n)}); cache[i]={obj:o,car:o.getObjectByName('car'),mixer,spin}; cb&&cb(cache[i])},undefined,()=>{$('hint').textContent='Could not load the board';$('hint').style.display='block'});
 }
 function show(i){cur=(i+PROJECTS.length)%PROJECTS.length; yaw=0; carS=1;
   loadProject(cur,p=>{while(root.children.length)root.remove(root.children[0]); root.add(p.obj); if(p.mixer)p.mixer.setTime(0); ui()});
@@ -54,9 +54,9 @@ function ui(){const bar=$('bar'), h=$('hint');
   bar.style.display='flex'; bar.innerHTML='';
   if(mode==='place'){$('top').style.display='none'; h.textContent='Drag to move · pinch to resize · twist to turn'; h.style.display='block';
     const b=document.createElement('button'); b.id='lockb'; b.textContent='🔒 Lock it here'; b.onclick=()=>{mode='locked';ui()}; bar.append(b)}
-  else{$('top').style.display='flex'; h.textContent='Drag to spin the model · pinch to resize it'; h.style.display='block'; setTimeout(()=>{if(mode==='locked')h.style.display='none'},3500);
+  else{$('top').style.display='flex'; h.textContent=cache[cur]&&cache[cur].car?'Drag to spin the model · pinch to resize it':'Walk around the booths · use the arrows for each project'; h.style.display='block'; setTimeout(()=>{if(mode==='locked')h.style.display='none'},3500);
     const pv=document.createElement('button'); pv.className='sq'; pv.textContent='‹'; pv.setAttribute('aria-label','Previous project'); pv.onclick=()=>show(cur-1);
-    const nm=document.createElement('div'); nm.id='name'; const bb=document.createElement('b'); bb.textContent=PROJECTS[cur].name; const sp=document.createElement('span'); sp.textContent='Project '+(cur+1)+' of '+PROJECTS.length; nm.append(bb,sp);
+    const nm=document.createElement('div'); nm.id='name'; const bb=document.createElement('b'); bb.textContent=PROJECTS[cur].name; const sp=document.createElement('span'); sp.textContent='View '+(cur+1)+' of '+PROJECTS.length; nm.append(bb,sp);
     const nx=document.createElement('button'); nx.className='sq'; nx.textContent='›'; nx.setAttribute('aria-label','Next project'); nx.onclick=()=>show(cur+1); bar.append(pv,nm,nx)}}
 $('unlock').onclick=()=>{mode='place';ui()}; $('replay').onclick=()=>{const p=cache[cur]; if(p&&p.mixer)p.mixer.setTime(0)};
 const scenePipe=()=>({name:'selma-board',
@@ -66,7 +66,7 @@ const scenePipe=()=>({name:'selma-board',
     camera.position.set(0,3,0); XR8.XrController.updateCameraProjectionMatrix({origin:camera.position,facing:camera.quaternion}); show(0); ui()},
   onUpdate:({processCpuResult})=>{const r=processCpuResult&&processCpuResult.reality;
     if(mode==='search'&&r&&r.trackingStatus==='NORMAL'&&cache[cur])firstPlace();
-    const dt=clock.getDelta(), p=cache[cur]; if(p){if(p.mixer)p.mixer.update(dt); if(p.car){p.car.rotation.y=yaw; p.car.scale.setScalar(carS)}}},
+    const dt=clock.getDelta(), p=cache[cur]; if(p){if(p.mixer)p.mixer.update(dt); if(p.car){p.car.rotation.y=yaw; p.car.scale.setScalar(carS)} if(p.spin.length){spinT+=dt*0.7; p.spin.forEach(n=>{n.rotation.y=spinT})}}},
   onCameraStatusChange:({status})=>{if(status==='failed'){$('start').style.display='flex';$('err').textContent='Could not open the camera. Allow camera and motion access for this site, then tap Start again.'}},
   onException:e=>{$('start').style.display='flex';$('err').textContent='AR could not start: '+(e&&e.message||e)}
 });
