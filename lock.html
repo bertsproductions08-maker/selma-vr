@@ -14,6 +14,8 @@ button{font:inherit;color:#fff;border:0}
 #lockb{font-weight:800;font-size:20px;background:#0054a6;border-radius:99px;padding:14px 30px;box-shadow:0 0 0 3px #fff}
 .sq{width:52px;height:52px;border-radius:14px;background:#0054a6;font-size:26px;font-weight:800;flex:none}
 #name{flex:1;min-width:0;text-align:center;background:#000a;border-radius:14px;padding:6px 8px}#name b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#name span{font-size:12px;opacity:.8}
+#chips{position:fixed;left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:10;display:none;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{background:#000a;border:2px solid #fff8;border-radius:99px;padding:9px 16px;font-weight:800}.chip.on{background:#fff;color:#0054a6;border-color:#fff}
 #top{position:fixed;top:12px;right:10px;z-index:10;display:none;gap:8px}
 .pill{background:#000a;border:1px solid #fff8;border-radius:99px;padding:8px 14px;font-weight:700}
 #pw{position:fixed;left:10px;top:14px;z-index:10;font-size:11px;opacity:.7;color:#fff}
@@ -22,14 +24,15 @@ button{font:inherit;color:#fff;border:0}
 <div id="start"><h1>Student Showcase</h1><p>Wilson Wildcats · Selma Winter Camp<br>Point your phone at a table or the floor.</p><button id="go">Start</button><div id="err"></div></div>
 <div id="hint">Point at the table or floor</div>
 <div id="top"><button class="pill" id="replay">Replay video</button><button class="pill" id="unlock">Unlock</button></div>
+<div id="chips"></div>
 <div id="bar"></div>
-<a id="pw" href="https://8thwall.org">Powered by 8th Wall · v7</a>
+<a id="pw" href="https://8thwall.org">Powered by 8th Wall · v8</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
 <script>
 const $=id=>document.getElementById(id), BASE_SCALE=10;
-const PROJECTS=[{name:'Maker Fair',file:'fair.glb?v=3',scale:0.55},{name:'Bubble Car',file:'board.glb?v=5'},{name:'Red Bus',file:'board-bus.glb?v=5'}];
+const PROJECTS=[{name:'Maker Fair',file:'fair.glb?v=3',scale:0.55},{name:'Bubble Car',file:'b-car.glb?v=1',items:['Bubble Car']},{name:'Red Bus',file:'b-bus.glb?v=1',items:['Red Bus']},{name:'Flower',file:'b-flower.glb?v=1',items:['Flower']},{name:'Football',file:'b-football.glb?v=1',items:['Football']},{name:'Cat + Top Hat',file:'b-cat.glb?v=1',items:['Cat','Top Hat']},{name:'Long Blue Truck',file:'b-ltruck.glb?v=1',items:['Long Blue Truck']}];
 let spinT=0, boardMul=1; try{boardMul=parseFloat(localStorage.getItem('boardMul2'))||1}catch(e){}
 let scene,camera,renderer,root=null,cur=0,mode='search',clock=new THREE.Clock(),yaw=0,carS=1;
 const cache={}, pts=new Map(); let g0=null;
@@ -39,24 +42,26 @@ function loadProject(i,cb){
   if(cache[i]){cb&&cb(cache[i]);return}
   new THREE.GLTFLoader().load(PROJECTS[i].file,g=>{const o=g.scene, clip=g.animations[0]; let mixer=null;
     if(clip){clip.tracks=clip.tracks.filter(t=>!/^car\./.test(t.name)); mixer=new THREE.AnimationMixer(o); mixer.clipAction(clip).play()}
-    if(PROJECTS[i].scale)o.scale.setScalar(PROJECTS[i].scale); const spin=[]; o.traverse(n=>{if(/^spin_/.test(n.name))spin.push(n)}); cache[i]={obj:o,car:o.getObjectByName('car'),mixer,spin}; cb&&cb(cache[i])},undefined,()=>{$('hint').textContent='Could not load the board';$('hint').style.display='block'});
+    if(PROJECTS[i].scale)o.scale.setScalar(PROJECTS[i].scale); const spin=[]; o.traverse(n=>{if(/^spin_/.test(n.name))spin.push(n)}); const items=(PROJECTS[i].items||[]).map((_,j)=>o.getObjectByName('item'+j)).filter(Boolean), frames=[]; if(!clip)o.traverse(n=>{if(/^vf\d+$/.test(n.name))frames.push(n)}); frames.sort((a,b)=>a.name<b.name?-1:1); cache[i]={obj:o,car:items[0]||null,items,frames,mixer,spin,sel:0}; cb&&cb(cache[i])},undefined,()=>{$('hint').textContent='Could not load the board';$('hint').style.display='block'});
 }
+function pick(j){const p=cache[cur]; if(!p||!p.items[j])return; p.sel=j; p.car=p.items[j]; p.items.forEach((n,q)=>{n.visible=q===j}); p.frames.forEach((n,q)=>{n.visible=q===j}); yaw=0; carS=1; ui()}
 function show(i){cur=(i+PROJECTS.length)%PROJECTS.length; yaw=0; carS=1;
-  loadProject(cur,p=>{while(root.children.length)root.remove(root.children[0]); root.add(p.obj); if(p.mixer)p.mixer.setTime(0); ui()});
+  loadProject(cur,p=>{while(root.children.length)root.remove(root.children[0]); root.add(p.obj); if(p.mixer)p.mixer.setTime(0); if(p.items.length)pick(0); else ui()});
   loadProject((cur+1)%PROJECTS.length);}
 function groundAt(nx,ny){const ray=new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(nx,ny),camera); const p=new THREE.Vector3();
   if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p))return null;
   const f=new THREE.Vector3(p.x-camera.position.x,0,p.z-camera.position.z); if(f.length()>9){f.setLength(9);p.set(camera.position.x+f.x,0,camera.position.z+f.z)} return p}
 function firstPlace(){const p=groundAt(0,-0.25); if(!p)return false; const f=Math.hypot(p.x-camera.position.x,p.z-camera.position.z); if(f<0.5)return false;
   root.position.copy(p); root.rotation.set(0,Math.atan2(camera.position.x-p.x,camera.position.z-p.z),0); root.scale.setScalar(BASE_SCALE*boardMul); root.visible=true; mode='place'; ui(); return true}
-function ui(){const bar=$('bar'), h=$('hint');
+function ui(){const bar=$('bar'), h=$('hint'), ch=$('chips'), P=cache[cur]; ch.style.display='none'; ch.innerHTML='';
   if(mode==='search'){bar.style.display='none';$('top').style.display='none';h.textContent='Point at the table or floor';h.style.display='block';return}
   bar.style.display='flex'; bar.innerHTML='';
   if(mode==='place'){$('top').style.display='none'; h.textContent='Drag to move · pinch to resize · twist to turn'; h.style.display='block';
     const b=document.createElement('button'); b.id='lockb'; b.textContent='🔒 Lock it here'; b.onclick=()=>{mode='locked';ui()}; bar.append(b)}
-  else{$('top').style.display='flex'; h.textContent=cache[cur]&&cache[cur].car?'Drag to spin the model · pinch to resize it':'Walk around the booths · use the arrows for each project'; h.style.display='block'; setTimeout(()=>{if(mode==='locked')h.style.display='none'},3500);
+  else{$('top').style.display='flex'; $('replay').style.display=P&&P.mixer?'':'none'; h.textContent=P&&P.car?(P.items.length>1?'Tap a name to swap creations · drag to spin':'Drag to spin the model · pinch to resize it'):'Walk around the booths · arrows open each booth';
+    if(P&&P.items.length>1){ch.style.display='flex'; PROJECTS[cur].items.forEach((t,j)=>{const b=document.createElement('button'); b.className='chip'+(j===P.sel?' on':''); b.textContent=t; b.onclick=()=>pick(j); ch.append(b)})} h.style.display='block'; setTimeout(()=>{if(mode==='locked')h.style.display='none'},3500);
     const pv=document.createElement('button'); pv.className='sq'; pv.textContent='‹'; pv.setAttribute('aria-label','Previous project'); pv.onclick=()=>show(cur-1);
-    const nm=document.createElement('div'); nm.id='name'; const bb=document.createElement('b'); bb.textContent=PROJECTS[cur].name; const sp=document.createElement('span'); sp.textContent='View '+(cur+1)+' of '+PROJECTS.length; nm.append(bb,sp);
+    const nm=document.createElement('div'); nm.id='name'; const bb=document.createElement('b'); bb.textContent=PROJECTS[cur].name; const sp=document.createElement('span'); sp.textContent=(cur?'Booth '+cur+' of '+(PROJECTS.length-1):'All booths'); nm.append(bb,sp);
     const nx=document.createElement('button'); nx.className='sq'; nx.textContent='›'; nx.setAttribute('aria-label','Next project'); nx.onclick=()=>show(cur+1); bar.append(pv,nm,nx)}}
 $('unlock').onclick=()=>{mode='place';ui()}; $('replay').onclick=()=>{const p=cache[cur]; if(p&&p.mixer)p.mixer.setTime(0)};
 const scenePipe=()=>({name:'selma-board',
