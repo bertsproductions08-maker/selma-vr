@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="icon" href="data:,"><title>Wildcat Maker Fair — The Game</title>
+<style>
+@font-face{font-family:Gochi;src:url(gochi.woff2) format("woff2");font-display:swap}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:18px/1.25 Gochi,"Comic Sans MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;height:100dvh!important;display:block}
+button{font:inherit;color:#2a2432;border:4px solid #2a2432;border-radius:18px 22px 16px 24px;background:#ffe45c;box-shadow:4px 5px 0 #2a2432}
+button:active{transform:translate(3px,4px);box-shadow:1px 1px 0 #2a2432}button:disabled{opacity:.45}
+#start,#win{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#fdf9ec;color:#2a2432}
+#win{display:none;background:#fdf9ecee}
+h1{margin:0;font-size:44px;line-height:1;color:#0054a6}h1 b{display:block;color:#e62832}
+#start p{margin:0;max-width:26ch;font-size:20px}
+.big{font-size:26px;padding:12px 26px}
+#err{color:#c0202a;max-width:30ch}
+#hud{position:fixed;top:10px;left:10px;right:10px;z-index:10;display:none;gap:8px}
+.pl{flex:1;background:#fdf9ec;color:#2a2432;border:4px solid #2a2432;border-radius:16px 20px 14px 22px;padding:6px 10px;font-size:20px;opacity:.6}
+.pl.on{opacity:1;box-shadow:0 0 0 4px #ffe45c}.pl i{font-style:normal;float:right}
+#msg{position:fixed;top:82px;left:50%;transform:translateX(-50%) rotate(-1.5deg);z-index:11;background:#fff;color:#2a2432;border:4px solid #2a2432;border-radius:18px;padding:8px 18px;font-size:24px;white-space:nowrap;display:none}
+#roll{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:10;display:none;font-size:34px;padding:12px 40px}
+#roll:active{transform:translateX(-50%) translate(3px,4px)}
+#pw{position:fixed;left:10px;bottom:8px;z-index:10;font:11px system-ui;opacity:.7;color:#fff}
+</style></head><body>
+<canvas id="cam"></canvas>
+<div id="start"><h1>Wildcat<b>Maker Fair</b></h1><p>the game! Lay the printed board on a table and point your phone at it.</p><button class="big" id="p1">1 player</button><button class="big" id="p2">2 players</button><div id="err"></div></div>
+<div id="win"><h1 id="wt"></h1><button class="big" id="again">Play again</button></div>
+<div id="hud"></div><div id="msg"></div><button id="roll">🎲 Roll!</button>
+<a id="pw" href="https://8thwall.org">Powered by 8th Wall · game v1</a>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
+<script>
+const $=id=>document.getElementById(id), Q=location.search, FLAT=/[?&]flat=1/.test(Q);
+const SP=[{"i":0,"x":-0.36,"y":-0.5286,"k":"start","id":null},{"i":1,"x":-0.36,"y":-0.3524,"k":"plain","id":null},{"i":2,"x":-0.36,"y":-0.1762,"k":"booth","id":"car"},{"i":3,"x":-0.36,"y":0.0,"k":"plain","id":null},{"i":4,"x":-0.36,"y":0.1762,"k":"again","id":null},{"i":5,"x":-0.36,"y":0.3524,"k":"booth","id":"bus"},{"i":6,"x":-0.36,"y":0.5286,"k":"plain","id":null},{"i":7,"x":-0.18,"y":0.5286,"k":"plain","id":null},{"i":8,"x":0.0,"y":0.5286,"k":"booth","id":"flower"},{"i":9,"x":0.18,"y":0.5286,"k":"back","id":null},{"i":10,"x":0.36,"y":0.5286,"k":"plain","id":null},{"i":11,"x":0.36,"y":0.3524,"k":"booth","id":"football"},{"i":12,"x":0.36,"y":0.1762,"k":"plain","id":null},{"i":13,"x":0.36,"y":0.0,"k":"zoom","id":null},{"i":14,"x":0.36,"y":-0.1762,"k":"booth","id":"cat"},{"i":15,"x":0.36,"y":-0.3524,"k":"plain","id":null},{"i":16,"x":0.36,"y":-0.5286,"k":"back","id":null},{"i":17,"x":0.18,"y":-0.5286,"k":"booth","id":"ltruck"},{"i":18,"x":0.0,"y":-0.5286,"k":"plain","id":null},{"i":19,"x":-0.18,"y":-0.5286,"k":"again","id":null}], N=SP.length;
+const BOOTH={car:{f:'b-car.glb?v=1',n:'Bubble Car'},bus:{f:'b-bus.glb?v=1',n:'Red Bus'},flower:{f:'b-flower.glb?v=1',n:'Flower'},football:{f:'b-football.glb?v=1',n:'Football'},cat:{f:'b-cat.glb?v=1',n:'Cat'},ltruck:{f:'b-ltruck.glb?v=1',n:'Long Blue Truck'}};
+const PL=[{name:'Red Car',emoji:'🚗',file:'m-d1-vr3.glb',col:0xe62832,dx:-0.04},{name:'Blue Truck',emoji:'🚚',file:'m-d2-vr10.glb',col:0x2a5ae0,dx:0.04,ry:Math.PI/2}];
+let scene,camera,renderer,root,found=false,nP=2,turn=0,busy=false,boothNow=null,gameOn=false,msgT=0;
+const tp={pos:new THREE.Vector3(),quat:new THREE.Quaternion(),s:1}, tw=[], clock=new THREE.Clock(), booths={}, players=[], conf=[];
+const loader=()=>new THREE.GLTFLoader();
+function fit(){const c=$('cam'),d=Math.min(window.devicePixelRatio||1,2),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d); if(c.width!==w||c.height!==h){c.width=w;c.height=h; if(FLAT&&renderer){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}}}
+addEventListener('resize',fit);
+const tween=(dur,fn)=>new Promise(r=>tw.push({t:0,dur,fn,r}));
+const wait=s=>tween(s,()=>{});
+function say(t,keep){const m=$('msg'); m.textContent=t; m.style.display='block'; clearTimeout(msgT); if(!keep)msgT=setTimeout(()=>{m.style.display='none'},2600)}
+function upright(o){const g=new THREE.Group(); o.rotation.x=Math.PI/2; g.add(o); return g}   // models are y-up; the board's "up" is +z
+function pipTex(n){const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.fillStyle='#fffdf2'; x.fillRect(0,0,128,128); x.strokeStyle='#2a2432'; x.lineWidth=9; x.strokeRect(7,7,114,114); x.fillStyle='#e62832';
+  const P={1:[[64,64]],2:[[38,38],[90,90]],3:[[34,34],[64,64],[94,94]],4:[[38,38],[90,38],[38,90],[90,90]],5:[[36,36],[92,36],[64,64],[36,92],[92,92]],6:[[40,32],[88,32],[40,64],[88,64],[40,96],[88,96]]}[n];
+  P.forEach(([a,b])=>{x.beginPath(); x.ellipse(a+Math.random()*3,b+Math.random()*3,12,11,Math.random(),0,7); x.fill()}); return new THREE.CanvasTexture(c)}
+let dice, ring;
+function build(){
+  scene.add(new THREE.AmbientLight(0xffffff,0.9)); const dl=new THREE.DirectionalLight(0xffffff,0.8); dl.position.set(1,4,2); scene.add(dl);
+  root=new THREE.Group(); root.visible=FLAT; scene.add(root);
+  dice=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.11,0.11),[1,6,2,5,3,4].map(n=>new THREE.MeshLambertMaterial({map:pipTex(n)}))); dice.visible=false; root.add(dice);
+  ring=new THREE.Mesh(new THREE.RingGeometry(0.075,0.095,40),new THREE.MeshBasicMaterial({color:0xffe45c,side:THREE.DoubleSide,transparent:true,opacity:.9})); ring.position.z=0.004; root.add(ring);
+  PL.forEach((p,i)=>{const g=new THREE.Group(); g.visible=false; root.add(g); players[i]={g,at:0,got:new Set()};
+    loader().load(p.file,m=>{const o=m.scene, hh=new THREE.Group(); o.scale.setScalar(0.8); o.rotation.y=p.ry||0; hh.add(o); g.add(upright(hh))},undefined,()=>{const b=new THREE.Mesh(new THREE.ConeGeometry(0.04,0.1,16),new THREE.MeshLambertMaterial({color:p.col})); g.add(upright(b))})});
+  Object.keys(BOOTH).forEach(k=>loadBooth(k));
+}
+function loadBooth(k){loader().load(BOOTH[k].f,g=>{const o=g.scene, clip=g.animations[0]; let mixer=null, item=null; o.traverse(n=>{if(/^(base|basetrim|floorlogo)$/.test(n.name))n.visible=false; if(/^item\d+$/.test(n.name)){if(n.name==='item0')item=n; else n.visible=false} if(!clip&&/^vf\d+$/.test(n.name)&&n.name!=='vf00')n.visible=false});
+  if(clip){mixer=new THREE.AnimationMixer(o); mixer.clipAction(clip).play()} o.scale.setScalar(1.7); o.position.z=-0.05; const grp=upright(o); grp.position.set(0,0.1,0.005); grp.visible=false; root.add(grp); booths[k]={grp,mixer,item}})}
+function place(i,p){const s=SP[p.at]; p.g.position.set(s.x+(nP>1?PL[i].dx:0),s.y,0.006)}
+function hud(){const h=$('hud'); h.innerHTML=''; for(let i=0;i<nP;i++){const d=document.createElement('div'); d.className='pl'+(i===turn?' on':''); d.textContent=PL[i].emoji+' '+(nP>1?'P'+(i+1):'You'); const s=document.createElement('i'); s.textContent='★ '+players[i].got.size+'/6'; d.append(s); h.append(d)}
+  const s=SP[players[turn].at]; ring.position.set(s.x+(nP>1?PL[turn].dx:0),s.y,0.004); ring.material.color.set(PL[turn].col)}
+function newGame(n){nP=n; turn=0; busy=false; gameOn=true; players.forEach((p,i)=>{p.at=0; p.got=new Set(); p.g.visible=i<nP; place(i,p)}); hideBooth(); dice.visible=false; $('win').style.display='none'; $('hud').style.display='flex'; hud(); ready()}
+function ready(){if(!gameOn)return; if(found||FLAT){$('roll').style.display='block'; $('roll').disabled=busy; if(!busy)say((nP>1?PL[turn].emoji+' Player '+(turn+1)+', ':'')+'tap Roll!',true)} else {$('roll').style.display='none'; say('Point at the game board',true)}}
+async function hop(i,dir){const p=players[i], a=SP[p.at]; p.at=(p.at+dir+N)%N; const b=SP[p.at], off=nP>1?PL[i].dx:0;
+  await tween(0.26,t=>{p.g.position.set(a.x+(b.x-a.x)*t+off,a.y+(b.y-a.y)*t,0.006+Math.sin(t*Math.PI)*0.13)})}
+const FACE={1:[0,-Math.PI/2],6:[0,Math.PI/2],2:[Math.PI/2,0],5:[-Math.PI/2,0],3:[0,0],4:[Math.PI,0]};
+async function rollDice(){const v=window.__force||1+Math.floor(Math.random()*6), [rx,ry]=FACE[v]; dice.visible=true; const sx=4+Math.random()*3, sy=3+Math.random()*3;
+  await tween(1.0,t=>{const e=1-Math.pow(1-t,3), k=1-e; dice.rotation.set(rx+k*sx*6.283,ry+k*sy*6.283,k*5); dice.position.set(0.05*k,-0.1+0.1*k,0.058+Math.abs(Math.sin(t*Math.PI*2.5))*0.35*k)}); return v}
+function hideBooth(){if(boothNow&&booths[boothNow])booths[boothNow].grp.visible=false; boothNow=null}
+function confetti(){const cols=[0xe62832,0x0054a6,0xffe45c,0x3cc864,0xff78a0]; for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(0.022,0.03),new THREE.MeshBasicMaterial({color:cols[i%5],side:THREE.DoubleSide})); m.position.set(0,0.05,0.1); root.add(m); conf.push({m,v:new THREE.Vector3((Math.random()-.5)*0.9,(Math.random()-.5)*0.9,0.9+Math.random()*0.9),t:0})}}
+async function showBooth(k,i){const b=booths[k]; players[i].got.add(k); hud(); say('★ '+BOOTH[k].n+' booth!'); if(!b)return; hideBooth(); boothNow=k; dice.visible=false; b.grp.visible=true; if(b.mixer)b.mixer.setTime(0); confetti();
+  await tween(0.55,t=>{const s=t<0.7?t/0.7*1.15:1.15-(t-0.7)/0.3*0.15; b.grp.scale.setScalar(Math.max(0.001,s))}); await wait(1.4)}
+async function land(i,special){const s=SP[players[i].at];
+  if(s.k==='booth'){await showBooth(s.id,i); return false}
+  if(special)return false;
+  if(s.k==='again'){say('Roll again!'); await wait(0.9); return true}
+  if(s.k==='back'){say('Uh oh, go back 2!'); await wait(0.7); for(let q=0;q<2;q++)await hop(i,-1); return land(i,true)}
+  if(s.k==='zoom'){say('Zoom! +3'); await wait(0.6); for(let q=0;q<3;q++)await hop(i,1); return land(i,true)}
+  return false}
+async function doTurn(){if(busy||!gameOn)return; busy=true; $('roll').disabled=true; hideBooth(); const i=turn, v=await rollDice(); say((nP>1?PL[i].emoji+' ':'')+'Rolled a '+v+'!'); await wait(0.35);
+  for(let q=0;q<v;q++)await hop(i,1); const again=await land(i,false);
+  if(players[i].got.size>=6){gameOn=false; confetti(); confetti(); $('roll').style.display='none'; $('msg').style.display='none'; $('wt').innerHTML=(nP>1?PL[i].emoji+' Player '+(i+1)+' wins!':'You win!')+'<b>All 6 booths!</b>'; setTimeout(()=>{$('win').style.display='flex'},1800); busy=false; return}
+  if(!again&&nP>1)turn=(turn+1)%nP; busy=false; hud(); ready()}
+function tick(){const dt=Math.min(clock.getDelta(),0.1);
+  for(let q=tw.length-1;q>=0;q--){const w=tw[q]; w.t+=dt; const t=Math.min(1,w.t/w.dur); w.fn(t); if(t>=1){tw.splice(q,1); w.r()}}
+  for(let q=conf.length-1;q>=0;q--){const c=conf[q]; c.t+=dt; c.v.z-=2.6*dt; c.m.position.addScaledVector(c.v,dt); c.m.rotation.x+=dt*7; c.m.rotation.y+=dt*5; if(c.t>1.8||c.m.position.z<0){root.remove(c.m); conf.splice(q,1)}}
+  if(boothNow&&booths[boothNow]){const b=booths[boothNow]; if(b.mixer)b.mixer.update(dt); if(b.item)b.item.rotation.y+=dt*0.9}
+  ring.rotation.z+=dt*1.5; ring.scale.setScalar(1+0.08*Math.sin(clock.elapsedTime*5));
+  if(!FLAT&&found){root.visible=true; root.position.lerp(tp.pos,0.35); root.quaternion.slerp(tp.quat,0.35); root.scale.setScalar(root.scale.x+(tp.s-root.scale.x)*0.35)}}
+function onImg({detail}){if(detail.name!=='board')return; tp.pos.set(detail.position.x,detail.position.y,detail.position.z); tp.quat.set(detail.rotation.x,detail.rotation.y,detail.rotation.z,detail.rotation.w); tp.s=detail.scale*(detail.scaledWidth||0.75);
+  if(!found){found=true; root.position.copy(tp.pos); root.quaternion.copy(tp.quat); root.scale.setScalar(tp.s); window.__pose={s:detail.scale,sw:detail.scaledWidth,sh:detail.scaledHeight}; ready()}}
+const pipe=()=>({name:'wildcat-game',listeners:[{event:'reality.imagefound',process:onImg},{event:'reality.imageupdated',process:onImg}],
+  onStart:()=>{({scene,camera,renderer}=XR8.Threejs.xrScene()); renderer.outputEncoding=THREE.sRGBEncoding; build(); camera.position.set(0,3,0); XR8.XrController.updateCameraProjectionMatrix({origin:camera.position,facing:camera.quaternion}); newGame(nP)},
+  onUpdate:tick,
+  onCameraStatusChange:({status})=>{if(status==='failed'){$('start').style.display='flex';$('err').textContent='Could not open the camera. Allow camera and motion access for this site, then try again.'}},
+  onException:e=>{$('start').style.display='flex';$('err').textContent='AR could not start: '+(e&&e.message||e)}});
+function run(){fit();
+  if(FLAT){renderer=new THREE.WebGLRenderer({canvas:$('cam'),antialias:true}); renderer.outputEncoding=THREE.sRGBEncoding; scene=new THREE.Scene(); scene.background=new THREE.Color(0x8a94a0); camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.01,50); camera.up.set(0,0,1); camera.position.set(0,-1.75,1.45); camera.lookAt(0,-0.02,0.1); renderer.setSize($('cam').width,$('cam').height,false);
+    build(); const t=new THREE.TextureLoader().load('board.jpg'); t.encoding=THREE.sRGBEncoding; const pl=new THREE.Mesh(new THREE.PlaneGeometry(1,4/3),new THREE.MeshBasicMaterial({map:t})); root.add(pl); newGame(nP); const loop=()=>{tick(); renderer.render(scene,camera); requestAnimationFrame(loop)}; window.__step=()=>{tick(); renderer.render(scene,camera)}; if(!/[?&]manual=1/.test(Q))loop(); return}
+  XR8.XrController.configure({disableWorldTracking:/[?&]nowt=1/.test(Q),imageTargetData:[{imagePath:'gb.jpg',metadata:null,name:'board',type:'PLANAR',properties:{left:0,top:0,width:1800,height:2400,isRotated:false,originalWidth:1800,originalHeight:2400}}]});
+  XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(),XR8.Threejs.pipelineModule(),XR8.XrController.pipelineModule(),pipe()]);
+  const o={canvas:$('cam')}; if(/[?&]any=1/.test(Q))o.allowedDevices=XR8.XrConfig.device().ANY; if(/[?&]front=1/.test(Q))o.cameraConfig={direction:XR8.XrConfig.camera().FRONT}; XR8.run(o)}
+function go(n){nP=n; $('start').style.display='none'; if(FLAT||window.XR8)run(); else addEventListener('xrloaded',run,{once:true})}
+$('p1').onclick=()=>go(1); $('p2').onclick=()=>go(2); $('roll').onclick=doTurn; $('again').onclick=()=>newGame(nP);
+</script></body></html>
