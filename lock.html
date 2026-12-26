@@ -26,13 +26,13 @@ button{font:inherit;color:#fff;border:0}
 <div id="top"><button class="pill" id="replay">Replay video</button><button class="pill" id="unlock">Unlock</button></div>
 <div id="chips"></div>
 <div id="bar"></div>
-<a id="pw" href="https://8thwall.org">Powered by 8th Wall · v8</a>
+<a id="pw" href="https://8thwall.org">Powered by 8th Wall · v9</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
 <script>
 const $=id=>document.getElementById(id), BASE_SCALE=10;
-const PROJECTS=[{name:'Maker Fair',file:'fair.glb?v=3',scale:0.55},{name:'Bubble Car',file:'b-car.glb?v=1',items:['Bubble Car']},{name:'Red Bus',file:'b-bus.glb?v=1',items:['Red Bus']},{name:'Flower',file:'b-flower.glb?v=1',items:['Flower']},{name:'Football',file:'b-football.glb?v=1',items:['Football']},{name:'Cat + Top Hat',file:'b-cat.glb?v=1',items:['Cat','Top Hat']},{name:'Long Blue Truck',file:'b-ltruck.glb?v=1',items:['Long Blue Truck']}];
+const PROJECTS=[{name:'Maker Fair',file:'fair.glb?v=4',scale:0.55},{name:'Bubble Car',file:'b-car.glb?v=1',items:['Bubble Car']},{name:'Red Bus',file:'b-bus.glb?v=1',items:['Red Bus']},{name:'Flower',file:'b-flower.glb?v=1',items:['Flower']},{name:'Football',file:'b-football.glb?v=1',items:['Football']},{name:'Cat + Top Hat',file:'b-cat.glb?v=1',items:['Cat','Top Hat']},{name:'Long Blue Truck',file:'b-ltruck.glb?v=1',items:['Long Blue Truck']}];
 let spinT=0, boardMul=1; try{boardMul=parseFloat(localStorage.getItem('boardMul2'))||1}catch(e){}
 let scene,camera,renderer,root=null,cur=0,mode='search',clock=new THREE.Clock(),yaw=0,carS=1;
 const cache={}, pts=new Map(); let g0=null;
@@ -42,7 +42,7 @@ function loadProject(i,cb){
   if(cache[i]){cb&&cb(cache[i]);return}
   new THREE.GLTFLoader().load(PROJECTS[i].file,g=>{const o=g.scene, clip=g.animations[0]; let mixer=null;
     if(clip){clip.tracks=clip.tracks.filter(t=>!/^car\./.test(t.name)); mixer=new THREE.AnimationMixer(o); mixer.clipAction(clip).play()}
-    if(PROJECTS[i].scale)o.scale.setScalar(PROJECTS[i].scale); const spin=[]; o.traverse(n=>{if(/^spin_/.test(n.name))spin.push(n)}); const items=(PROJECTS[i].items||[]).map((_,j)=>o.getObjectByName('item'+j)).filter(Boolean), frames=[]; if(!clip)o.traverse(n=>{if(/^vf\d+$/.test(n.name))frames.push(n)}); frames.sort((a,b)=>a.name<b.name?-1:1); cache[i]={obj:o,car:items[0]||null,items,frames,mixer,spin,sel:0}; cb&&cb(cache[i])},undefined,()=>{$('hint').textContent='Could not load the board';$('hint').style.display='block'});
+    if(PROJECTS[i].scale)o.scale.setScalar(PROJECTS[i].scale); const spin=[]; o.traverse(n=>{if(/^spin_/.test(n.name))spin.push(n); if(/^(base|basetrim)$/.test(n.name))n.visible=false}); const items=(PROJECTS[i].items||[]).map((_,j)=>o.getObjectByName('item'+j)).filter(Boolean), frames=[]; if(!clip)o.traverse(n=>{if(/^vf\d+$/.test(n.name))frames.push(n)}); frames.sort((a,b)=>a.name<b.name?-1:1); cache[i]={obj:o,car:items[0]||null,items,frames,mixer,spin,sel:0}; cb&&cb(cache[i])},undefined,()=>{$('hint').textContent='Could not load the board';$('hint').style.display='block'});
 }
 function pick(j){const p=cache[cur]; if(!p||!p.items[j])return; p.sel=j; p.car=p.items[j]; p.items.forEach((n,q)=>{n.visible=q===j}); p.frames.forEach((n,q)=>{n.visible=q===j}); yaw=0; carS=1; ui()}
 function show(i){cur=(i+PROJECTS.length)%PROJECTS.length; yaw=0; carS=1;
