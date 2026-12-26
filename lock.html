@@ -23,13 +23,13 @@ button{font:inherit;color:#fff;border:0}
 <div id="hint">Point at the table or floor</div>
 <div id="top"><button class="pill" id="replay">Replay video</button><button class="pill" id="unlock">Unlock</button></div>
 <div id="bar"></div>
-<a id="pw" href="https://8thwall.org">Powered by 8th Wall · v5</a>
+<a id="pw" href="https://8thwall.org">Powered by 8th Wall · v6</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1/dist/xr.js" async crossorigin="anonymous" data-preload-chunks="slam"></script>
 <script>
 const $=id=>document.getElementById(id), BASE_SCALE=10;
-const PROJECTS=[{name:'Maker Fair',file:'fair.glb?v=1',scale:0.55},{name:'Bubble Car',file:'board.glb?v=5'},{name:'Red Bus',file:'board-bus.glb?v=5'}];
+const PROJECTS=[{name:'Maker Fair',file:'fair.glb?v=2',scale:0.55},{name:'Bubble Car',file:'board.glb?v=5'},{name:'Red Bus',file:'board-bus.glb?v=5'}];
 let spinT=0, boardMul=1; try{boardMul=parseFloat(localStorage.getItem('boardMul2'))||1}catch(e){}
 let scene,camera,renderer,root=null,cur=0,mode='search',clock=new THREE.Clock(),yaw=0,carS=1;
 const cache={}, pts=new Map(); let g0=null;
